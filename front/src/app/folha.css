@@ -1,0 +1,229 @@
+:host {
+  display: block;
+  padding: 1rem 0;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 210mm;
+  margin: 0 auto 0.75rem;
+}
+
+a {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  color: var(--azul);
+  background: #fff;
+  border: 1px solid var(--azul);
+  font-weight: 600;
+}
+
+article {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 1rem;
+  border: 1px solid var(--azul);
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border-bottom: 1px solid var(--azul);
+  break-after: avoid;
+}
+
+section {
+  margin-top: 0.9rem;
+}
+
+.carimbo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin: 0;
+  background: var(--azul);
+  border: 1px solid var(--azul);
+}
+
+.carimbo div {
+  background: #fff;
+  padding: 0.25rem 0.5rem;
+}
+
+.metade {
+  grid-column: span 2;
+}
+
+dt {
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+dd {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.grande {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.parado {
+  margin: 0.75rem 0 0;
+  padding: 0.25rem 0.5rem;
+  border: 3px solid var(--amarelo);
+  font-weight: 800;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+}
+
+.clima {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.clima div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+app-clima {
+  width: 3rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+figure {
+  margin: 0;
+  break-inside: avoid;
+}
+
+.quadro {
+  position: relative;
+  border: 1px solid var(--azul);
+}
+
+.quadro img {
+  display: block;
+  width: 100%;
+}
+
+.marcador {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--azul);
+  border-radius: 50%;
+  background: var(--amarelo);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+figcaption {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.assinatura {
+  break-inside: avoid;
+}
+
+.assinatura img {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+}
+
+.linha {
+  max-width: 20rem;
+  margin: 0;
+  border-top: 1px solid var(--azul);
+  font-size: 0.8rem;
+}
+
+mark {
+  color: var(--azul);
+  background: var(--amarelo);
+}
+
+.so-papel {
+  display: none;
+}
+
+@media print {
+  :host {
+    padding: 0;
+  }
+
+  .so-tela {
+    display: none !important;
+  }
+
+  .so-papel {
+    display: block;
+    margin-top: 4rem;
+  }
+
+  article {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+
+  /* No A4 cabem duas colunas. */
+  .fotos,
+  .colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+}

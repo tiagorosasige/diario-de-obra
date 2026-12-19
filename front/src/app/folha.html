@@ -1,0 +1,169 @@
+@if (escolhida(); as o) {
+  <nav class="so-tela">
+    <a routerLink="/Dia" [queryParams]="{ obra: o.id, data: quando() }">← Registro do dia</a>
+    <button type="button" (click)="imprimir()">Imprimir</button>
+  </nav>
+
+  @if (dia.hasValue()) {
+    @let r = dia.value().registro;
+    @let assinatura = dia.value().assinatura;
+    <!-- Dia assinado mostra a obra como era na assinatura. -->
+    @let c = assinatura?.obra ?? o;
+
+    <article>
+      <h1>Diário de Obra</h1>
+
+      <!-- Carimbo da prancha -->
+      <dl class="carimbo">
+        <div class="metade">
+          <dt>Obra</dt>
+          <dd class="grande">{{ c.nome }}</dd>
+        </div>
+        <div>
+          <dt>Data do diário</dt>
+          <dd class="grande">{{ quando() | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div class="metade">
+          <dt>Endereço</dt>
+          <dd>{{ c.endereco }}</dd>
+        </div>
+        <div>
+          <dt>Responsável</dt>
+          <dd>{{ c.responsavel || 'não informado' }}</dd>
+        </div>
+        <div class="metade">
+          <dt>Cliente</dt>
+          <dd>{{ c.cliente }}</dd>
+        </div>
+        <div>
+          <dt>Tipo</dt>
+          <dd>{{ c.tipo }}</dd>
+        </div>
+        <div>
+          <dt>Início</dt>
+          <dd>{{ c.inicio | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div>
+          <dt>Entrega</dt>
+          <dd>{{ c.entrega | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div>
+          <dt>Situação</dt>
+          <dd>{{ assinatura ? 'Assinado' : 'Sem assinatura' }}</dd>
+        </div>
+      </dl>
+
+      @if (r.parado) {
+        <p class="parado">Dia parado por chuva.</p>
+      }
+
+      <div class="colunas">
+        <section>
+          <h2>Clima</h2>
+          <div class="clima">
+            <div>
+              <strong>Manhã</strong>
+              @if (r.manha) {
+                <app-clima [valor]="r.manha" />
+              }
+              <span>{{ r.manha || 'não informado' }}</span>
+            </div>
+            <div>
+              <strong>Tarde</strong>
+              @if (r.tarde) {
+                <app-clima [valor]="r.tarde" />
+              }
+              <span>{{ r.tarde || 'não informado' }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Equipe ({{ pessoas() }})</h2>
+          <ul>
+            @for (item of equipe(); track item[0]) {
+              <li><span>{{ item[0] }}</span><span>{{ item[1] }}</span></li>
+            } @empty {
+              <li>Sem equipe registrada.</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section>
+        <h2>Serviços feitos</h2>
+        <ul>
+          @for (s of r.servicos; track s.andar + '-' + s.etapa) {
+            <li>{{ nome(s.andar) }} · {{ etapas[s.etapa] }}</li>
+          } @empty {
+            <li>Nenhum serviço registrado.</li>
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2>Ocorrências</h2>
+        <p class="texto">{{ r.ocorrencias || 'Sem ocorrências.' }}</p>
+      </section>
+
+      <section>
+        <h2>Fotos</h2>
+        <div class="fotos">
+          @for (foto of dia.value().fotos; track foto.id; let n = $index) {
+            <figure>
+              <div class="quadro">
+                <img [src]="endereco() + '/fotos/' + foto.id + '/imagem'" [alt]="'Foto ' + (n + 1)" />
+                @for (m of foto.marcadores; track $index) {
+                  <span class="marcador" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100">
+                    {{ $index + 1 }}
+                  </span>
+                }
+              </div>
+              <figcaption>
+                <strong>Foto {{ n + 1 }}</strong>
+                <ol>
+                  @for (m of foto.marcadores; track $index) {
+                    <li>{{ m.texto || 'sem descrição' }}</li>
+                  }
+                </ol>
+              </figcaption>
+            </figure>
+          } @empty {
+            <p>Nenhuma foto neste dia.</p>
+          }
+        </div>
+      </section>
+
+      <section class="assinatura">
+        <h2>Assinatura do responsável</h2>
+        @if (assinatura) {
+          <img [src]="assinatura.imagem" [alt]="'Assinatura de ' + assinatura.nome" />
+          <p class="linha">
+            {{ assinatura.nome || 'Responsável pela obra' }}, em {{ assinatura.em | date: "dd/MM/yyyy 'às' HH:mm" }}
+          </p>
+        } @else {
+          @if (futuro()) {
+            <p class="so-tela">Este dia ainda não chegou.</p>
+          } @else if (!preenchido()) {
+            <p class="so-tela">Preencha o registro do dia antes de assinar.</p>
+          } @else {
+            <app-quadro-assinatura class="so-tela" (assinado)="assinar($event)" />
+          }
+          <!-- No papel, a linha em branco. -->
+          <p class="linha so-papel">{{ o.responsavel }}</p>
+        }
+        @if (aviso()) {
+          <p class="so-tela" role="alert"><mark>{{ aviso() }}</mark></p>
+        }
+      </section>
+    </article>
+  } @else if (dia.error()) {
+    <p role="alert">Não foi possível montar a folha.</p>
+  } @else {
+    <p>Montando a folha…</p>
+  }
+} @else if (obras.isLoading() || ultimo.isLoading()) {
+  <p>Carregando…</p>
+} @else {
+  <p>Nenhum dia registrado. Comece pelo <a routerLink="/Dia">registro do dia</a>.</p>
+}

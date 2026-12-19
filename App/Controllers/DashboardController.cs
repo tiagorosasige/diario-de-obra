@@ -11,21 +11,15 @@ namespace App.Controllers
 {
     public class DashboardController : Controller
     {
-        ///<summary>
-        ///Variavel padrão de acesso ao Banco de Dados
-        ///</summary>
-        private readonly DBAccess _db;
-        private DashboardPadrao _model;
-        public DashboardController(DBAccess db)
-        {
-            this._db = db;
-            this._model = new DashboardPadrao();
-        }
-        
-
+        // A mesma página para todas as telas do Angular.
+        [Route("/")]
+        [Route("/Dia")]
+        [Route("/Obra")]
+        [Route("/Folha")]
+        [Route("/obra/{id:int}")]
         public IActionResult Index()
         {
-            return Redirect("/Etiquetas/Index");            
+            return View();
         }
         
         public IActionResult Privacy()

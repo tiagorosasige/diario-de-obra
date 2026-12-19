@@ -1,0 +1,156 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+section {
+  border: 1px solid var(--azul);
+  padding: 0.75rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.atrasada {
+  padding: 0 0.4rem;
+  background: var(--amarelo);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.legenda span {
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.traco-feito {
+  border-top: 3px solid var(--azul);
+}
+
+.traco-previsto {
+  border-top: 2px dashed var(--azul);
+}
+
+.traco-diferenca {
+  border-top: 5px solid var(--amarelo);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  max-width: 60rem;
+  height: auto;
+  touch-action: pan-y;
+}
+
+path {
+  fill: none;
+  stroke: var(--azul);
+}
+
+.grade {
+  stroke-width: 0.5;
+  opacity: 0.25;
+}
+
+.feito {
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.previsto {
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+
+.diferenca {
+  stroke: var(--amarelo);
+  stroke-width: 6;
+}
+
+.hoje,
+.mira {
+  stroke-width: 1;
+}
+
+.mira {
+  opacity: 0.4;
+}
+
+circle {
+  stroke: var(--azul);
+  stroke-width: 2;
+}
+
+.ponto-feito {
+  fill: var(--azul);
+}
+
+.ponto-previsto {
+  fill: #fff;
+}
+
+text {
+  fill: var(--azul);
+  font-size: 15px;
+}
+
+.eixo-y {
+  text-anchor: end;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  accent-color: var(--azul);
+}
+
+.rolagem {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+td,
+th {
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid var(--azul);
+}
+
+.nota {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}

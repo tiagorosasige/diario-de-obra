@@ -1,0 +1,180 @@
+:host {
+  display: block;
+  padding: 1rem 0;
+}
+
+a {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+small {
+  float: right;
+  font-size: 0.8rem;
+}
+
+.topo,
+.novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+select,
+input[type='date'],
+textarea,
+button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  color: var(--azul);
+  background: #fff;
+  border: 1px solid var(--azul);
+}
+
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+}
+
+button:disabled {
+  opacity: 0.3;
+}
+
+.travar {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.travar:disabled .clima {
+  cursor: default;
+}
+
+.folha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+mark {
+  color: var(--azul);
+  background: var(--amarelo);
+}
+
+.quadros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+section {
+  border: 1px solid var(--azul);
+  padding: 0.75rem;
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  clear: both;
+}
+
+app-clima {
+  width: 3rem;
+}
+
+legend {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.clima {
+  position: relative;
+  align-items: center;
+  border: 1px solid var(--azul);
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+/* O rádio fica invisível, mas continua recebendo o teclado. */
+.clima input {
+  position: absolute;
+  opacity: 0;
+}
+
+.clima:has(:checked) {
+  outline: 3px solid var(--amarelo);
+}
+
+.clima:has(:focus-visible),
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px dashed var(--azul);
+  outline-offset: 2px;
+}
+
+.parado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 3px solid var(--amarelo);
+  padding: 0.5rem;
+}
+
+ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--azul);
+}
+
+li span {
+  flex: 1;
+}
+
+.passo {
+  width: 2.75rem;
+  font-size: 1.25rem;
+}
+
+output {
+  min-width: 2.5rem;
+  text-align: center;
+  font-weight: 800;
+}
+
+.situacao {
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,79 @@
+@let d = desenho();
+
+<!-- O carimbo ao lado já descreve a obra para o leitor de tela. -->
+<svg viewBox="0 0 320 480" aria-hidden="true">
+  <!-- Terreno -->
+  <path class="solo" [attr.d]="'M8 ' + solo + 'H312'" />
+  @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+    <path class="traco" [attr.d]="'M' + (14 + i * 6) + ' ' + solo + 'l-6 8'" />
+    <path class="traco" [attr.d]="'M' + (276 + i * 6) + ' ' + solo + 'l-6 8'" />
+  }
+
+  <!-- Subsolos, já executados -->
+  @for (y of d.subsolos; track $index) {
+    <rect class="feito" [attr.x]="d.x" [attr.y]="y" [attr.width]="d.largura" [attr.height]="d.subsolo" />
+    <path class="laje" [attr.d]="'M' + d.x + ' ' + (y + d.subsolo) + 'h' + d.largura" />
+  }
+
+  <!-- Pavimentos -->
+  @for (a of d.andares; track $index) {
+    <rect class="vazio" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.largura" [attr.height]="d.andar" />
+    @if (a.feito > 0) {
+      <rect class="feito" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.largura * a.feito" [attr.height]="d.andar" />
+    }
+    @for (cx of d.colunas; track $index) {
+      <rect
+        class="janela"
+        [class.janela-feita]="cx + d.vao * 0.7 <= d.x + d.largura * a.feito"
+        [attr.x]="cx + d.vao * 0.3"
+        [attr.y]="a.y + d.andar * 0.28"
+        [attr.width]="d.vao * 0.4"
+        [attr.height]="d.andar * 0.44"
+      />
+    }
+    @if (a.emObra) {
+      <rect class="destaque" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.largura" [attr.height]="d.andar" />
+      <path class="marca" [attr.d]="'M' + (d.x - 4) + ' ' + (a.y + d.andar / 2) + 'l-10 -6v12z'" />
+    }
+  }
+
+  <!-- Cobertura -->
+  @if (obra().cobertura === 'laje') {
+    <rect
+      [attr.class]="d.coberto ? 'feito' : 'vazio'"
+      [attr.x]="centro - d.largura * 0.14"
+      [attr.y]="d.topo - 12"
+      [attr.width]="d.largura * 0.28"
+      height="12"
+    />
+  } @else {
+    <polygon [attr.class]="d.coberto ? 'feito' : 'vazio'" [attr.points]="d.telhado" />
+  }
+
+  <!-- Cota de altura -->
+  <path
+    class="traco"
+    [attr.d]="
+      'M' + d.cotaX + ' ' + d.topo + 'V' + solo +
+      'M' + (d.x + d.largura + 4) + ' ' + d.topo + 'H' + (d.cotaX + 6) +
+      'M' + (d.cotaX - 4) + ' ' + (d.topo + 4) + 'l8 -8' +
+      'M' + (d.cotaX - 4) + ' ' + (solo + 4) + 'l8 -8'
+    "
+  />
+  <text
+    [attr.transform]="'translate(' + (d.cotaX + 13) + ' ' + (d.topo + solo) / 2 + ') rotate(-90)'"
+  >{{ d.textoAltura }}</text>
+
+  <!-- Cota de largura -->
+  <path
+    class="traco"
+    [attr.d]="
+      'M' + d.x + ' ' + d.cotaY + 'h' + d.largura +
+      'M' + d.x + ' ' + (d.fundo + 6) + 'V' + (d.cotaY + 6) +
+      'M' + (d.x + d.largura) + ' ' + (d.fundo + 6) + 'V' + (d.cotaY + 6) +
+      'M' + (d.x - 4) + ' ' + (d.cotaY + 4) + 'l8 -8' +
+      'M' + (d.x + d.largura - 4) + ' ' + (d.cotaY + 4) + 'l8 -8'
+    "
+  />
+  <text [attr.x]="centro" [attr.y]="d.cotaY + 15">{{ d.textoLargura }}</text>
+</svg>

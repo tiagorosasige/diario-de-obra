@@ -1,0 +1,39 @@
+/* Identidade: prancha de engenharia. Sem degradê. */
+:root {
+  --azul: #0f2a52;
+  --amarelo: #ffc400;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--azul);
+  background: #fff;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--azul);
+}
+
+/* Fontes servidas pelo app, a partir de wwwroot/front. */
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/front/fontes/Inter-400.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/front/fontes/Inter-600.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 800;
+  font-display: swap;
+  src: url('/front/fontes/Inter-800.ttf') format('truetype');
+}

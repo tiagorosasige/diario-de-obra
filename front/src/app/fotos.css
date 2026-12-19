@@ -1,0 +1,145 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+section {
+  border: 1px solid var(--azul);
+  padding: 0.75rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset:disabled img {
+  cursor: default;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.enviar {
+  position: relative;
+  display: inline-block;
+}
+
+/* O campo de arquivo fica invisível, mas continua recebendo o teclado. */
+.enviar input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.enviar span,
+button {
+  display: inline-block;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--azul);
+  background: #fff;
+  border: 1px solid var(--azul);
+  font-weight: 600;
+}
+
+.enviar:has(:focus-visible) span,
+button:focus-visible,
+input[type='text']:focus-visible {
+  outline: 3px dashed var(--azul);
+  outline-offset: 2px;
+}
+
+.ajuda {
+  margin: 0.5rem 0;
+  font-size: 0.8rem;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+figure {
+  margin: 0;
+}
+
+.quadro {
+  position: relative;
+  border: 1px solid var(--azul);
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.marcador,
+.numero {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 2px solid var(--azul);
+  border-radius: 50%;
+  background: var(--amarelo);
+  font-weight: 800;
+  text-align: center;
+}
+
+.marcador {
+  position: absolute;
+  padding: 0;
+  transform: translate(-50%, -50%);
+}
+
+.numero {
+  flex: none;
+  line-height: 1.75rem;
+}
+
+ol {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.confirmar {
+  border: 3px solid var(--amarelo);
+}
+
+mark {
+  color: var(--azul);
+  background: var(--amarelo);
+}

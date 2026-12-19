@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+section {
+  border: 1px solid var(--azul);
+  padding: 0.75rem;
+}
+
+.troca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+button {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--azul);
+  background: #fff;
+  border: 1px solid var(--azul);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 0.5rem;
+}
+
+.cabeca {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  min-height: 4.5rem;
+  padding: 0.2rem;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.futuro {
+  opacity: 0.35;
+}
+
+a.dia:hover,
+a.dia:focus-visible,
+button:focus-visible {
+  color: var(--azul);
+  text-decoration: none;
+  outline: 3px dashed var(--azul);
+}
+
+.parado {
+  background: var(--amarelo);
+}
+
+.numero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.registrado {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--azul);
+}
+
+.climas {
+  display: flex;
+  justify-content: center;
+}
+
+app-clima {
+  width: 50%;
+  max-width: 2.25rem;
+}
+
+.aviso {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
+
+.amostra {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  vertical-align: -0.1rem;
+  background: var(--amarelo);
+  border: 1px solid var(--azul);
+}

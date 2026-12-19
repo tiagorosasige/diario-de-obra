@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+/* O traço branco por dentro é a moldura da prancha. */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 1rem;
+  background: var(--azul);
+  outline: 1px solid #fff;
+  outline-offset: -5px;
+}
+
+.barra a {
+  padding: 1rem 1rem 0.75rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 4px solid transparent;
+}
+
+.barra a.ativa {
+  border-bottom-color: var(--amarelo);
+}
+
+.barra a:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: -6px;
+}
+
+.tela {
+  padding: 0 1rem;
+}
+
+@media print {
+  .barra {
+    display: none;
+  }
+
+  .tela {
+    padding: 0;
+  }
+}

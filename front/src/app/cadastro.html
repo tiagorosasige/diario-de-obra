@@ -1,0 +1,99 @@
+<p class="voltar"><a routerLink="/">← Todas as obras</a></p>
+<h1>{{ editando() ? 'Editar obra' : 'Cadastrar obra' }}</h1>
+
+@if (editando() && !atual()) {
+  <p>{{ obras.isLoading() ? 'Carregando a obra…' : 'Obra não encontrada.' }}</p>
+} @else {
+  <div class="corpo">
+    <form (submit)="gravar($event)">
+      <label>
+        Nome
+        <input required maxlength="80" [value]="dados().nome" (input)="digitar('nome', $event)" />
+      </label>
+      <label>
+        Endereço
+        <input required maxlength="160" [value]="dados().endereco" (input)="digitar('endereco', $event)" />
+      </label>
+      <label>
+        Buscar cliente no ERP
+        <input type="search" maxlength="60" [value]="busca()" (input)="buscar($event)" />
+      </label>
+      <label>
+        Cliente
+        <select required (change)="escolherCliente($event)">
+          <option value="" [selected]="!dados().clienteId">Escolha…</option>
+          @for (c of opcoes(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === dados().clienteId">
+              {{ c.nome }}{{ c.cidade ? ' — ' + c.cidade : '' }}
+            </option>
+          }
+        </select>
+      </label>
+      @if (semClientes()) {
+        <p class="nota alerta" role="alert">Não foi possível ler os clientes do ERP.</p>
+      }
+      <label>
+        Engenheiro responsável (opcional)
+        <input maxlength="80" [value]="dados().responsavel" (input)="digitar('responsavel', $event)" />
+      </label>
+      <label>
+        Andares, contando o térreo
+        <input
+          type="number"
+          inputmode="numeric"
+          required
+          [min]="minimo() || 1"
+          [max]="maximo"
+          [value]="dados().andares"
+          (input)="digitar('andares', $event)"
+        />
+      </label>
+      @if (minimo() > 0) {
+        <p class="nota" [class.alerta]="poucos()" role="status">
+          Há serviço registrado até o pavimento {{ minimo() }}: a obra não pode ter menos que isso.
+        </p>
+      }
+      <div class="datas">
+        <label>
+          Início
+          <input type="date" required [value]="dados().inicio" (input)="digitar('inicio', $event)" />
+        </label>
+        <label>
+          Entrega
+          <input
+            type="date"
+            required
+            [min]="dados().inicio"
+            [value]="dados().entrega"
+            (input)="digitar('entrega', $event)"
+          />
+        </label>
+      </div>
+
+      @if (erro()) {
+        <p class="nota alerta" role="alert">{{ erro() }}</p>
+      }
+      <button type="submit" [disabled]="gravando() || poucos()">
+        {{ gravando() ? 'Gravando…' : 'Gravar obra' }}
+      </button>
+    </form>
+
+    <figure>
+      @if (previa(); as p) {
+        <app-predio [obra]="p" />
+        <figcaption>
+          <strong>{{ p.nome || 'Obra sem nome' }}</strong>
+          <span>{{ p.endereco }}</span>
+          <span>{{ p.cliente }}</span>
+          <span>{{ p.andares === 1 ? '1 pavimento' : p.andares + ' pavimentos' }}</span>
+          @if (p.inicio && p.entrega) {
+            <span>{{ p.inicio | date: 'dd/MM/yyyy' }} a {{ p.entrega | date: 'dd/MM/yyyy' }}</span>
+          }
+        </figcaption>
+      } @else {
+        <app-predio class="exemplo" [obra]="exemplo" />
+        <figcaption>Exemplo. Digite os andares para ver o seu prédio.</figcaption>
+      }
+    </figure>
+  </div>
+}

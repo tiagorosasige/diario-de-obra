@@ -1,0 +1,27 @@
+/* Carregado depois do style.css, que pinta todo <header> de cinza e fixa a altura.
+   Aqui os títulos das telas do Angular voltam ao normal. */
+app-root header {
+    height: auto !important;
+    background: none !important;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .content .container-fluid {
+        padding: 0 !important;
+    }
+
+    main.pb-3 {
+        padding: 0 !important;
+    }
+}

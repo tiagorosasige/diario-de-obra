@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 30rem;
+  margin: 0 auto;
+}
+
+rect,
+polygon,
+path {
+  stroke: var(--azul);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.vazio {
+  fill: #fff;
+}
+
+/* O contorno branco separa os andares executados, para dar para contar. */
+.feito {
+  fill: var(--azul);
+  stroke: #fff;
+}
+
+.janela {
+  fill: none;
+  stroke-width: 0.6;
+}
+
+.janela-feita {
+  fill: #fff;
+  stroke: #fff;
+}
+
+.laje {
+  stroke: #fff;
+}
+
+.solo {
+  stroke-width: 2;
+}
+
+.traco {
+  fill: none;
+  stroke-width: 0.75;
+}
+
+.destaque {
+  fill: none;
+  stroke: var(--amarelo);
+  stroke-width: 3;
+}
+
+.marca {
+  fill: var(--amarelo);
+  stroke: var(--amarelo);
+}
+
+text {
+  fill: var(--azul);
+  font-size: 11px;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}

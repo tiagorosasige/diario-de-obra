@@ -1,0 +1,16 @@
+<!-- Barra de prancha, igual em todas as telas. -->
+<nav class="barra" aria-label="Principal">
+  <a
+    routerLink="/"
+    routerLinkActive="ativa"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+    >Obras</a
+  >
+  <a routerLink="/Dia" routerLinkActive="ativa" ariaCurrentWhenActive="page">Registrar o dia</a>
+  <a routerLink="/Obra" routerLinkActive="ativa" ariaCurrentWhenActive="page">Cadastrar obra</a>
+</nav>
+
+<div class="tela">
+  <router-outlet />
+</div>

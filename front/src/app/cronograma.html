@@ -1,0 +1,90 @@
+@let d = dados();
+
+<section aria-labelledby="titulo-cronograma">
+  <h2 id="titulo-cronograma">Previsto e feito</h2>
+  <p class="situacao">
+    <strong [class.atrasada]="d.atrasada">{{ d.situacao }}</strong>
+    <span>{{ d.resumo }}</span>
+  </p>
+
+  <ul class="legenda">
+    <li><span class="traco-feito"></span>Feito</li>
+    <li><span class="traco-previsto"></span>Previsto</li>
+    @if (!d.concluida) {
+      <li><span class="traco-diferenca"></span>Diferença em tempo</li>
+    }
+  </ul>
+
+  <svg
+    viewBox="0 0 600 300"
+    role="img"
+    [attr.aria-label]="'Previsto e feito por semana. ' + d.situacao + '. ' + d.resumo"
+    (pointermove)="apontar($event)"
+    (pointerdown)="apontar($event)"
+  >
+    @for (g of d.grade; track g.texto) {
+      <path class="grade" [attr.d]="'M' + esquerda + ' ' + g.y + 'H' + direita" />
+      <text class="eixo-y" [attr.x]="esquerda - 8" [attr.y]="g.y + 5">{{ g.texto }}</text>
+    }
+    @for (m of d.meses; track $index) {
+      <text [attr.x]="m.x" [attr.y]="base + 24" [attr.text-anchor]="m.ancora">{{ m.texto }}</text>
+    }
+
+    <path class="hoje" [attr.d]="'M' + d.hojeX + ' ' + topo + 'V' + base" />
+    <text [attr.x]="d.hojeX" [attr.y]="topo - 6" text-anchor="middle">hoje</text>
+
+    <path class="previsto" [attr.d]="d.previsto" />
+    @if (!d.concluida) {
+      <path class="diferenca" [attr.d]="d.diferenca" />
+    }
+    <path class="feito" [attr.d]="d.feito" />
+
+    @if (lida(); as s) {
+      <path class="mira" [attr.d]="'M' + s.x + ' ' + topo + 'V' + base" />
+      <circle class="ponto-previsto" [attr.cx]="s.x" [attr.cy]="d.y(s.previsto)" r="5" />
+      @if (s.feito !== null) {
+        <circle class="ponto-feito" [attr.cx]="s.x" [attr.cy]="d.y(s.feito)" r="5" />
+      }
+    }
+  </svg>
+
+  @if (lida(); as s) {
+    <label>
+      <span>
+        Semana {{ s.numero }}, até {{ s.data }}: previsto {{ porcento(s.previsto) }},
+        {{ s.feito === null ? 'sem dado de feito' : 'feito ' + porcento(s.feito) }}
+      </span>
+      <input type="range" min="0" [max]="d.semanas.length - 1" [value]="semana()" (input)="escolher($event)" />
+    </label>
+  }
+
+  <details>
+    <summary>Ver em tabela</summary>
+    <div class="rolagem">
+      <table>
+        <thead>
+          <tr>
+            <th>Semana</th>
+            <th>Até</th>
+            <th>Previsto</th>
+            <th>Feito</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of d.semanas; track s.numero) {
+            <tr>
+              <td>{{ s.numero }}</td>
+              <td>{{ s.data }}</td>
+              <td>{{ porcento(s.previsto) }}</td>
+              <td>{{ s.feito === null ? '—' : porcento(s.feito) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <p class="nota">
+    O previsto supõe ritmo constante do início à entrega.
+  </p>
+</section>

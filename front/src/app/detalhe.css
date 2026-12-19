@@ -1,0 +1,191 @@
+:host {
+  display: block;
+  padding: 1rem 0;
+}
+
+.voltar a,
+header a {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+header {
+  border-bottom: 1px solid var(--azul);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+mark {
+  color: var(--azul);
+  background: var(--amarelo);
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  max-width: 56rem;
+  height: auto;
+  margin: 0 auto;
+}
+
+section {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  border: 1px solid var(--azul);
+  padding: 0.5rem 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+
+  section {
+    top: 1rem;
+    bottom: auto;
+  }
+}
+
+.troca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+button {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--azul);
+  background: #fff;
+  border: 1px solid var(--azul);
+}
+
+button:disabled {
+  opacity: 0.3;
+}
+
+label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
+input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 2rem;
+  accent-color: var(--azul);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--amarelo);
+}
+
+.ajuda {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
+
+rect,
+polygon,
+path {
+  stroke: var(--azul);
+  stroke-width: 0.75;
+}
+
+.vazio {
+  fill: #fff;
+}
+
+.cheio {
+  fill: var(--azul);
+  stroke: #fff;
+}
+
+.parede {
+  fill: #c5cede;
+  stroke: none;
+}
+
+.janela {
+  fill: #fff;
+}
+
+.halo {
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.tubo {
+  stroke: var(--azul);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 3;
+}
+
+.solo {
+  stroke-width: 2;
+}
+
+.traco {
+  fill: none;
+}
+
+.andar {
+  cursor: pointer;
+  outline: none;
+}
+
+.moldura {
+  fill: none;
+  stroke: none;
+}
+
+.andar:hover .moldura {
+  stroke: var(--amarelo);
+  stroke-width: 2;
+}
+
+.andar[aria-pressed='true'] .moldura {
+  stroke: var(--amarelo);
+  stroke-width: 5;
+}
+
+.andar:focus-visible .moldura {
+  stroke-dasharray: 12 4;
+}
+
+text {
+  fill: var(--azul);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.nivel {
+  text-anchor: end;
+}
+
+.claro {
+  fill: #fff;
+}

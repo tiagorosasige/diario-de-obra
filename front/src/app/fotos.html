@@ -1,0 +1,82 @@
+<section aria-labelledby="titulo-fotos">
+  <h2 id="titulo-fotos">Fotos do dia</h2>
+
+  <fieldset [disabled]="travado()">
+
+  <label class="enviar">
+    <input type="file" accept="image/*" multiple [disabled]="enviando()" (change)="escolher($event)" />
+    <span>{{ enviando() ? 'Enviando…' : '+ Tirar ou escolher foto' }}</span>
+  </label>
+
+  @if (aviso()) {
+    <p role="alert"><mark>{{ aviso() }}</mark></p>
+  }
+
+  @if (fotos.error()) {
+    <p role="alert">Não foi possível abrir as fotos.</p>
+  } @else if (fotos.hasValue()) {
+    <p class="ajuda">Toque na foto para criar um marcador. No teclado, as setas movem o marcador.</p>
+
+    <div class="grade">
+      @for (foto of fotos.value(); track foto.id; let n = $index) {
+        <figure>
+          <div class="quadro">
+            <img
+              [src]="endereco() + '/' + foto.id + '/imagem'"
+              [alt]="'Foto ' + (n + 1) + ' do dia'"
+              (click)="tocar(foto, $event)"
+            />
+            @for (m of foto.marcadores; track $index) {
+              <button
+                type="button"
+                class="marcador"
+                [style.left.%]="m.x * 100"
+                [style.top.%]="m.y * 100"
+                [attr.aria-label]="'Marcador ' + ($index + 1) + ': ' + (m.texto || 'sem texto')"
+                (click)="focar(foto.id, $index)"
+                (keydown)="mover(foto, $index, $event)"
+              >
+                {{ $index + 1 }}
+              </button>
+            }
+          </div>
+
+          <ol>
+            @for (m of foto.marcadores; track $index) {
+              <li>
+                <span class="numero">{{ $index + 1 }}</span>
+                <input
+                  type="text"
+                  maxlength="200"
+                  placeholder="O que é?"
+                  [attr.data-texto]="foto.id + '-' + $index"
+                  [attr.aria-label]="'O que é o marcador ' + ($index + 1)"
+                  [value]="m.texto || ''"
+                  (change)="escrever(foto, $index, $event)"
+                />
+                <button type="button" [attr.aria-label]="'Tirar marcador ' + ($index + 1)" (click)="tirar(foto, $index)">
+                  ×
+                </button>
+              </li>
+            }
+          </ol>
+
+          <div class="acoes">
+            <button type="button" (click)="criar(foto)">+ Marcador</button>
+            @if (excluindo() === foto.id) {
+              <button type="button" class="confirmar" (click)="excluir(foto.id)">Confirmar exclusão</button>
+              <button type="button" (click)="excluindo.set('')">Manter</button>
+            } @else {
+              <button type="button" (click)="excluindo.set(foto.id)">Excluir foto</button>
+            }
+          </div>
+        </figure>
+      } @empty {
+        <p>Nenhuma foto neste dia.</p>
+      }
+    </div>
+  } @else {
+    <p>Carregando fotos…</p>
+  }
+  </fieldset>
+</section>

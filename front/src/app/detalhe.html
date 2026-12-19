@@ -1,0 +1,157 @@
+<p class="voltar"><a routerLink="/">← Todas as obras</a></p>
+
+@if (obra(); as o) {
+  @if (desenho(); as d) {
+    <header>
+      <h1>{{ o.nome }}</h1>
+      <p>{{ o.tipo }} · {{ o.endereco }} · {{ o.cliente }} · <mark>{{ percentual(o) === 100 ? 'Concluída' : percentual(o) + '% executado' }}</mark></p>
+      <p><a routerLink="/Dia" [queryParams]="{ obra: o.id }">Registrar o dia desta obra →</a> ·
+        <a routerLink="/Obra" [queryParams]="{ obra: o.id }">Editar obra</a></p>
+    </header>
+
+    <div class="corpo">
+      <svg [attr.viewBox]="d.viewBox" role="group" [attr.aria-label]="'Corte de ' + o.nome">
+        <!-- Cobertura -->
+        @if (d.laje) {
+          <rect
+            [class]="d.coberto ? 'cheio' : 'vazio'"
+            [attr.x]="centro - d.w * 0.14"
+            [attr.y]="d.topo - 24"
+            [attr.width]="d.w * 0.28"
+            height="24"
+          />
+        } @else {
+          <polygon [class]="d.coberto ? 'cheio' : 'vazio'" [attr.points]="d.telhado" />
+        }
+
+        <!-- Pavimentos: cada etapa é uma camada do desenho -->
+        @for (a of d.andares; track a.i) {
+          <g
+            class="andar"
+            role="button"
+            [attr.data-andar]="a.i"
+            [attr.tabindex]="a.i === andar() ? 0 : -1"
+            [attr.aria-label]="a.rotulo"
+            [attr.aria-pressed]="a.i === andar()"
+            (click)="escolher(a.i)"
+            (keydown)="tecla($event, a.i)"
+          >
+            <rect class="vazio" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.w" [attr.height]="d.h" />
+
+            <!-- Alvenaria: a parede sobe -->
+            <rect
+              class="parede"
+              [attr.x]="d.x"
+              [attr.y]="a.y + d.h - d.h * a.alvenaria"
+              [attr.width]="d.w"
+              [attr.height]="d.h * a.alvenaria"
+            />
+            <!-- Acabamento: avança da esquerda para a direita -->
+            <rect class="cheio" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.w * a.acabamento" [attr.height]="d.h" />
+
+            @for (cx of d.colunas; track $index) {
+              @if (!$last) {
+                <rect
+                  class="janela"
+                  [attr.x]="cx + d.vao * 0.3"
+                  [attr.y]="a.y + d.h * 0.4"
+                  [attr.width]="d.vao * 0.4"
+                  [attr.height]="d.h * 0.36"
+                />
+              }
+            }
+
+            <!-- Instalações: a tubulação corre sob a laje -->
+            @if (a.instalacoes > 0) {
+              <path class="halo" [attr.d]="'M' + d.x + ' ' + (a.y + d.h * 0.27) + 'h' + d.w * a.instalacoes" />
+              <path class="tubo" [attr.d]="'M' + d.x + ' ' + (a.y + d.h * 0.27) + 'h' + d.w * a.instalacoes" />
+            }
+
+            <!-- Estrutura: pilares sobem e a laje avança -->
+            @for (cx of d.colunas; track $index) {
+              <rect class="vazio" [attr.x]="cx - 3" [attr.y]="a.y" width="6" [attr.height]="d.h" />
+              <rect
+                class="cheio"
+                [attr.x]="cx - 3"
+                [attr.y]="a.y + d.h - d.h * a.estrutura"
+                width="6"
+                [attr.height]="d.h * a.estrutura"
+              />
+            }
+            <rect class="vazio" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.w" height="6" />
+            <rect class="cheio" [attr.x]="d.x" [attr.y]="a.y" [attr.width]="d.w * a.estrutura" height="6" />
+
+            <rect class="moldura" [attr.x]="d.x - 5" [attr.y]="a.y" [attr.width]="d.w + 10" [attr.height]="d.h" />
+            <text class="nivel" [attr.x]="d.x - 14" [attr.y]="a.y + d.h / 2 + 4">
+              {{ a.i === 0 ? 'T' : a.i + 'º' }}
+            </text>
+          </g>
+        }
+
+        <!-- Terreno, subsolos e fundação, já executados -->
+        <path class="solo" [attr.d]="'M10 ' + d.solo + 'H590'" />
+        @for (y of d.subsolos; track $index) {
+          <rect class="cheio" [attr.x]="d.x" [attr.y]="y" [attr.width]="d.w" [attr.height]="d.hSub" />
+          <text class="claro" [attr.x]="centro" [attr.y]="y + d.hSub / 2 + 4">Subsolo {{ $index + 1 }}</text>
+        }
+        <rect class="cheio" [attr.x]="d.x - 8" [attr.y]="d.fundo" [attr.width]="d.w + 16" height="8" />
+        @for (cx of d.sapatas; track $index) {
+          <path class="cheio" [attr.d]="'M' + (cx - 5) + ' ' + (d.fundo + 8) + 'h10v12l8 0v10h-26v-10h8z'" />
+        }
+
+        <!-- Cotas -->
+        <path
+          class="traco"
+          [attr.d]="
+            'M' + d.cotaX + ' ' + d.topo + 'V' + d.solo +
+            'M' + (d.cotaX - 4) + ' ' + (d.topo + 4) + 'l8 -8' +
+            'M' + (d.cotaX - 4) + ' ' + (d.solo + 4) + 'l8 -8' +
+            'M' + d.x + ' ' + d.cotaY + 'h' + d.w +
+            'M' + (d.x - 4) + ' ' + (d.cotaY + 4) + 'l8 -8' +
+            'M' + (d.x + d.w - 4) + ' ' + (d.cotaY + 4) + 'l8 -8'
+          "
+        />
+        <text [attr.transform]="'translate(' + (d.cotaX + 18) + ' ' + (d.topo + d.solo) / 2 + ') rotate(-90)'">
+          {{ d.textoAltura }}
+        </text>
+        <text [attr.x]="centro" [attr.y]="d.cotaY + 20">{{ d.textoLargura }}</text>
+      </svg>
+
+      <section aria-labelledby="titulo-andar">
+        <div class="troca">
+          <button type="button" (click)="escolher(andar() - 1)" [disabled]="andar() === 0" aria-label="Andar de baixo">▼</button>
+          <h2 id="titulo-andar" aria-live="polite">{{ nome(andar()) }}</h2>
+          <button type="button" (click)="escolher(andar() + 1)" [disabled]="andar() === o.andares - 1" aria-label="Andar de cima">▲</button>
+        </div>
+
+        @for (etapa of etapas; track etapa; let e = $index) {
+          <label>
+            <span>{{ etapa }}</span>
+            <output>{{ o.pavimentos[andar()][e] }}%</output>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              [value]="o.pavimentos[andar()][e]"
+              (input)="mudar(e, $event)"
+              (change)="gravar()"
+            />
+          </label>
+        }
+
+        @if (obras.falhaAoGravar()) {
+          <p role="alert"><mark>Não foi possível gravar a última mudança.</mark></p>
+        }
+        <p class="ajuda">No desenho, as setas ↑ e ↓ trocam de andar.</p>
+      </section>
+    </div>
+
+    <app-calendario [obra]="o.id" />
+    <app-cronograma [obra]="o" />
+  }
+} @else if (obras.lista.isLoading()) {
+  <p>Carregando a obra…</p>
+} @else {
+  <p>Obra não encontrada.</p>
+}

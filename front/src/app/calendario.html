@@ -1,0 +1,57 @@
+<section aria-labelledby="titulo-mes">
+  <div class="troca">
+    <button type="button" aria-label="Mês anterior" (click)="andar(-1)">◀</button>
+    <h2 id="titulo-mes" aria-live="polite">{{ titulo() }}</h2>
+    <button type="button" aria-label="Próximo mês" (click)="andar(1)">▶</button>
+  </div>
+
+  @if (registros.error()) {
+    <p role="alert">Não foi possível carregar os registros do mês.</p>
+  }
+
+  <div class="grade">
+    @for (nome of semana; track nome) {
+      <span class="cabeca" aria-hidden="true">{{ nome }}</span>
+    }
+    @for (v of vazias(); track $index) {
+      <span></span>
+    }
+    @for (dia of dias(); track dia.data) {
+      @if (dia.futuro) {
+        <span class="dia futuro">{{ dia.numero }}</span>
+      } @else {
+        <a
+          class="dia"
+          [class.parado]="dia.registro?.parado"
+          routerLink="/Dia"
+          [queryParams]="{ obra: obra(), data: dia.data }"
+          [attr.aria-label]="dia.rotulo"
+        >
+          <span class="numero">
+            {{ dia.numero }}
+            @if (dia.registro) {
+              <span class="registrado"></span>
+            }
+          </span>
+          <span class="climas">
+            @if (dia.registro?.manha; as manha) {
+              <app-clima [valor]="manha" />
+            }
+            @if (dia.registro?.tarde; as tarde) {
+              <app-clima [valor]="tarde" />
+            }
+          </span>
+          @if (dia.registro?.parado) {
+            <span class="aviso">Parado</span>
+          }
+        </a>
+      }
+    }
+  </div>
+
+  <p class="legenda">
+    <span><span class="registrado"></span> com registro</span>
+    <span><span class="amostra"></span> obra parada ({{ parados() }} no mês)</span>
+    <span>Os dois desenhos são manhã e tarde.</span>
+  </p>
+</section>

@@ -1,0 +1,66 @@
+<header>
+  <h1>Diário de Obra</h1>
+  <ul class="legenda">
+    <li><span class="amostra feita"></span>Executado</li>
+    <li><span class="amostra"></span>A executar</li>
+    <li><span class="amostra atual"></span>Andar em obra</li>
+  </ul>
+</header>
+
+<p class="nova"><a routerLink="/Obra">+ Cadastrar obra</a></p>
+
+@if (obras.isLoading()) {
+  <p class="aviso">Carregando obras…</p>
+} @else if (obras.error()) {
+  <p class="aviso">Não foi possível carregar as obras.</p>
+} @else if (obras.hasValue()) {
+  <div class="pranchas">
+    @for (obra of obras.value(); track obra.id; let i = $index, total = $count) {
+      <a [routerLink]="['/obra', obra.id]">
+        <app-predio [obra]="obra" />
+
+        <!-- Carimbo da prancha -->
+        <dl class="carimbo">
+          <div class="inteira titulo">
+            <dt>{{ obra.tipo }}</dt>
+            <dd>{{ obra.nome }}</dd>
+          </div>
+          <div class="inteira">
+            <dt>Endereço</dt>
+            <dd>{{ obra.endereco }}</dd>
+          </div>
+          <div class="inteira">
+            <dt>Cliente</dt>
+            <dd>{{ obra.cliente }}</dd>
+          </div>
+          <div class="inteira">
+            <dt>Responsável</dt>
+            <dd>{{ obra.responsavel }}</dd>
+          </div>
+          <div>
+            <dt>Início</dt>
+            <dd>{{ obra.inicio | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+          <div>
+            <dt>Entrega</dt>
+            <dd>{{ obra.entrega | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+          <div class="inteira">
+            <dt>Altura</dt>
+            <dd>{{ pavimentos(obra) }}</dd>
+          </div>
+          <div>
+            <dt>Executado</dt>
+            <dd><mark>{{ percentual(obra) === 100 ? 'Concluída' : percentual(obra) + '%' }}</mark></dd>
+          </div>
+          <div>
+            <dt>Prancha</dt>
+            <dd>{{ i + 1 }}/{{ total }}</dd>
+          </div>
+        </dl>
+      </a>
+    } @empty {
+      <p class="aviso">Nenhuma obra cadastrada.</p>
+    }
+  </div>
+}

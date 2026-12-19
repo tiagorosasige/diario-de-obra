@@ -1,0 +1,182 @@
+<p class="voltar"><a routerLink="/">← Todas as obras</a></p>
+<h1>Registro do dia</h1>
+
+@if (escolhida(); as o) {
+  <div class="topo">
+    <label>
+      Obra
+      <select (change)="trocar('obra', $event)">
+        @for (item of obras.value(); track item.id) {
+          <option [value]="item.id" [selected]="item.id === o.id">{{ item.nome }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Data
+      <input type="date" [value]="quando()" (change)="trocar('data', $event)" />
+    </label>
+  </div>
+
+  <p class="folha">
+    @if (assinado()) {
+      <mark>Dia assinado: não muda mais.</mark>
+    }
+    <a routerLink="/Folha" [queryParams]="{ obra: o.id, data: quando() }">
+      {{ assinado() ? 'Ver a folha →' : 'Folha do diário e assinatura →' }}
+    </a>
+  </p>
+
+  @if (registro.hasValue()) {
+    @let r = registro.value();
+
+    <fieldset class="travar" [disabled]="travado()">
+    <div class="quadros">
+      <section>
+        <h2>Clima</h2>
+        @for (periodo of periodos; track periodo.chave) {
+          <fieldset>
+            <legend>{{ periodo.titulo }}</legend>
+            <!-- A grade fica aqui dentro: o legend do Bootstrap ocuparia uma casa dela. -->
+            <div class="opcoes">
+            @for (clima of climas; track clima.valor) {
+              <label class="clima">
+                <input
+                  type="radio"
+                  [name]="periodo.chave"
+                  [checked]="r[periodo.chave] === clima.valor"
+                  (change)="
+                    mudar(periodo.chave === 'manha' ? { manha: clima.valor } : { tarde: clima.valor })
+                  "
+                />
+                <app-clima [valor]="clima.valor" />
+                <span>{{ clima.titulo }}</span>
+              </label>
+            }
+            </div>
+          </fieldset>
+        }
+
+        @if (r.manha === 'chuva' && r.tarde === 'chuva') {
+          <div class="parado" role="status">
+            @if (r.parado) {
+              <strong>Dia marcado como parado.</strong>
+              <button type="button" (click)="mudar({ parado: false })">Desmarcar</button>
+            } @else {
+              <span>Choveu o dia todo.</span>
+              <button type="button" (click)="mudar({ parado: true })">Marcar como dia parado</button>
+            }
+          </div>
+        }
+      </section>
+
+      <section>
+        <h2>Equipe <small>{{ pessoas() }} no total</small></h2>
+        <ul>
+          @for (funcao of funcoes; track funcao) {
+            <li>
+              <span>{{ funcao }}</span>
+              <button
+                type="button"
+                class="passo"
+                [attr.aria-label]="'Menos um: ' + funcao"
+                [disabled]="!r.equipe[funcao]"
+                (click)="somar(funcao, -1)"
+              >
+                −
+              </button>
+              <output>{{ r.equipe[funcao] || 0 }}</output>
+              <button
+                type="button"
+                class="passo"
+                [attr.aria-label]="'Mais um: ' + funcao"
+                (click)="somar(funcao, 1)"
+              >
+                +
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2>Serviços feitos</h2>
+        <div class="novo">
+          <label>
+            Andar
+            <select (change)="andar.set(numero($event))">
+              @for (p of o.pavimentos; track $index) {
+                <option [value]="$index" [selected]="$index === andar()">{{ nome($index) }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Etapa
+            <select (change)="etapa.set(numero($event))">
+              @for (e of etapas; track e) {
+                <option [value]="$index" [selected]="$index === etapa()">{{ e }}</option>
+              }
+            </select>
+          </label>
+          <button type="button" (click)="incluirServico()">Incluir</button>
+        </div>
+        <ul>
+          @for (s of r.servicos; track s.andar + '-' + s.etapa) {
+            <li>
+              <span>{{ nome(s.andar) }} · {{ etapas[s.etapa] }}</span>
+              <button
+                type="button"
+                [attr.aria-label]="'Tirar ' + etapas[s.etapa] + ' do ' + nome(s.andar)"
+                (click)="tirarServico($index)"
+              >
+                Tirar
+              </button>
+            </li>
+          } @empty {
+            <li>Nenhum serviço neste dia.</li>
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="titulo-ocorrencias">Ocorrências</h2>
+        <textarea
+          rows="6"
+          maxlength="2000"
+          aria-labelledby="titulo-ocorrencias"
+          placeholder="Atrasos, visitas, entregas, acidentes…"
+          [value]="r.ocorrencias || ''"
+          (change)="mudar({ ocorrencias: texto($event) })"
+        ></textarea>
+      </section>
+    </div>
+    </fieldset>
+
+    <p class="situacao" role="status">
+      @switch (situacao()) {
+        @case ('gravando') {
+          Gravando…
+        }
+        @case ('gravado') {
+          Gravado.
+        }
+        @case ('recusado') {
+          <mark>{{ motivo() }} Sua última mudança não foi gravada.</mark>
+        }
+        @case ('falhou') {
+          <mark>Não foi possível gravar.</mark>
+          <button type="button" (click)="tentarDeNovo()">Tentar de novo</button>
+        }
+      }
+    </p>
+  } @else if (registro.error()) {
+    <p role="alert">Não foi possível abrir este dia.</p>
+  } @else {
+    <p>Carregando o dia…</p>
+  }
+
+  <app-fotos [obra]="o.id" [data]="quando()" [travado]="travado()" />
+} @else if (obras.isLoading()) {
+  <p>Carregando…</p>
+} @else {
+  <p>Nenhuma obra disponível.</p>
+}
