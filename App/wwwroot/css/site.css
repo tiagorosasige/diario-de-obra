@@ -1,16 +1,16 @@
+/* CSS do app. Carrega por último, então vale sobre o Bootstrap e sobre o layout. */
+
+/* Tamanho de letra e espaço no fim da página que o app já usava. */
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
   html {
     font-size: 16px;
   }
-}
-
-html {
-  position: relative;
-  min-height: 100%;
 }
 
 body {

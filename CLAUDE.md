@@ -2,16 +2,16 @@
 
 App para construtora e engenheiro: diário de obra com clima, equipe, serviços e fotos de cada dia.
 
-- `App/`: modelo de telas do Venda ERP (ASP.NET Core, .NET 6, MongoDB).
+- `App/`: modelo de telas do Venda ERP (ASP.NET Core, .NET 8, MongoDB).
 - `front/`: app em Angular.
 
 ## Regras
 
 ### Escopo
 - Trabalhe só nesta pasta (`diario-de-obra`).
-- Não altere nada em `App/VendaERP.Core/`.
-- Em `App/Program.cs`, não altere as linhas de `DBSettings` e `DBAccess`.
-- Não abra `appsettings.json`, nem o inclua em buscas de conteúdo.
+- Não altere nada em `App/VendaERP.Core/` (inclui `Security/`) nem o arquivo `App/GlobalData.cs`.
+- Em `App/Program.cs`, não altere as linhas de `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware`.
+- Não abra `appsettings.Local.json`, nem o inclua em buscas de conteúdo.
 
 ### Execução
 - O app já roda com `dotnet watch` na porta 5210. Não inicie outro.

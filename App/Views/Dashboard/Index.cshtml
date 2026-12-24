@@ -1,4 +1,5 @@
-﻿@{
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
     ViewData["Title"] = "Diário de Obra";
     ViewData["LarguraTotal"] = true;
 }
@@ -10,5 +11,21 @@
 }
 
 @section Scripts {
+    <script>
+        // O Angular grava com fetch: todo envio ao próprio app que não seja GET leva o código antifalsificação.
+        (function () {
+            var enviar = window.fetch;
+            window.fetch = function (endereco, opcoes) {
+                var metodo = ((opcoes && opcoes.method) || 'GET').toUpperCase();
+                var doApp = typeof endereco === 'string' && endereco.charAt(0) === '/' && endereco.charAt(1) !== '/';
+                if (doApp && metodo !== 'GET' && metodo !== 'HEAD') {
+                    var cabecalhos = new Headers(opcoes.headers);
+                    cabecalhos.set('RequestVerificationToken', '@Antiforgery.GetAndStoreTokens(Context).RequestToken');
+                    opcoes = Object.assign({}, opcoes, { headers: cabecalhos });
+                }
+                return enviar.call(window, endereco, opcoes);
+            };
+        })();
+    </script>
     <script type="module" src="~/front/main.js" asp-append-version="true"></script>
 }
