@@ -73,7 +73,7 @@ namespace App.Controllers
                 return NotFound();
 
             bool valido = marcadores.Count <= 20
-                && marcadores.All(m => m.X >= 0 && m.X <= 1 && m.Y >= 0 && m.Y <= 1
+                && marcadores.All(m => m != null && m.X >= 0 && m.X <= 1 && m.Y >= 0 && m.Y <= 1
                     && (m.Texto?.Length ?? 0) <= 200);
 
             if (!valido)

@@ -120,7 +120,9 @@ namespace App.Controllers
                 return $"Os andares vão de 1 a {AndaresMaximo}.";
             if (!Relogio.Ler(d.Inicio, out var inicio) || !Relogio.Ler(d.Entrega, out var entrega))
                 return "Informe as datas de início e de entrega.";
-            if (inicio.Year < 2000 || entrega <= inicio || entrega > inicio.AddYears(20))
+            if (inicio.Year < 2000 || inicio.Year > 2100)
+                return "O início precisa ficar entre os anos 2000 e 2100.";
+            if (entrega <= inicio || entrega > inicio.AddYears(20))
                 return "A entrega precisa ser depois do início, em até 20 anos.";
 
             return null;

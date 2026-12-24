@@ -24,6 +24,9 @@ namespace App.Dados
     public static class Limites
     {
         public const int FotosPorDia = 12;
+
+        /// <summary>Teto da lista de obras: passou disso, a tela mostra as mais novas.</summary>
+        public const int ObrasNaLista = 200;
     }
 
     /// <summary>Onde o diário é guardado: na memória (exemplo) ou no banco do ERP.</summary>

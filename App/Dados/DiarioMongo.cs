@@ -1,7 +1,6 @@
 using App.Models;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Text.RegularExpressions;
 using VendaERP.Core;
 using VendaERP.Core.Models;
 
@@ -22,6 +21,9 @@ namespace App.Dados
         private static FilterDefinitionBuilder<DiaDoc> Onde => Builders<DiaDoc>.Filter;
         private static UpdateDefinitionBuilder<DiaDoc> Mude => Builders<DiaDoc>.Update;
 
+        private const int ClientesNaBusca = 20;
+        private const int DiasNoMes = 31;
+
         public DiarioMongo(DBAccess db)
         {
             _db = db;
@@ -37,13 +39,10 @@ namespace App.Dados
         {
             var f = Builders<DtoPessoa>.Filter;
             var filtro = f.Eq(p => p.Cliente, true);
-            if (busca.Length > 0)
-            {
-                var trecho = new BsonRegularExpression(Regex.Escape(busca), "i");
-                filtro &= f.Or(f.Regex(p => p.NomeFantasia, trecho), f.Regex(p => p.RazaoSocial, trecho));
-            }
+            // BuscaTexto limita o tamanho do texto e trata os caracteres especiais. Texto vazio não filtra.
+            filtro &= BuscaTexto.Filtro<DtoPessoa>(busca, p => p.NomeFantasia, p => p.RazaoSocial);
 
-            return Pessoas(filtro, 20);
+            return Pessoas(filtro, ClientesNaBusca);
         }
 
         public ClienteErp? Cliente(string id)
@@ -72,8 +71,18 @@ namespace App.Dados
 
         // ---------- Obras ----------
 
-        public IReadOnlyList<Obra> Obras() =>
-            _obras.Find(_ => true).SortBy(o => o.Id).ToList().Select(ParaObra).ToList();
+        /// <summary>
+        /// As obras mais novas, até o teto, na ordem do cadastro. A tela desenha o prédio de cada uma,
+        /// por isso os pavimentos e os avanços vêm junto.
+        /// </summary>
+        public IReadOnlyList<Obra> Obras() => _obras
+            .Find(Builders<ObraDoc>.Filter.Empty)
+            .SortByDescending(o => o.Id)
+            .Limit(Limites.ObrasNaLista)
+            .ToList()
+            .OrderBy(o => o.Id)
+            .Select(ParaObra)
+            .ToList();
 
         public Obra? Obra(int id)
         {
@@ -175,6 +184,7 @@ namespace App.Dados
                 .Find(Onde.Eq(d => d.Obra, obra) & Onde.Gte(d => d.Data, mes + "-01")
                     & Onde.Lte(d => d.Data, mes + "-31"))
                 .SortBy(d => d.Data)
+                .Limit(DiasNoMes)
                 .ToList()
                 .Where(d => d.Registro().Preenchido())
                 .Select(d => new ResumoDia(d.Data, d.Manha, d.Tarde, d.Parado))
@@ -369,14 +379,21 @@ namespace App.Dados
         private static int MinimoNoCorte(ObraDoc o) =>
             Array.FindLastIndex(o.Pavimentos, p => p.Any(e => e > 0)) + 1;
 
-        private int MinimoNoDiario(int obra) => _dias
-            .Find(Onde.Eq(d => d.Obra, obra))
-            .Project(d => d.Servicos)
-            .ToList()
-            .SelectMany(s => s ?? new())
-            .Select(s => s.Andar + 1)
-            .DefaultIfEmpty(0)
-            .Max();
+        /// <summary>
+        /// O andar mais alto com serviço no diário, mais um. O banco ordena pelo maior andar de cada dia
+        /// e devolve um dia só: o diário inteiro não vem para a memória.
+        /// </summary>
+        private int MinimoNoDiario(int obra)
+        {
+            var servicos = _dias
+                .Find(Onde.Eq(d => d.Obra, obra) & Onde.Exists("Servicos.0"))
+                .Sort(Builders<DiaDoc>.Sort.Descending("Servicos.Andar"))
+                .Limit(1)
+                .Project(d => d.Servicos)
+                .FirstOrDefault();
+
+            return (servicos ?? new()).Select(s => s.Andar + 1).DefaultIfEmpty(0).Max();
+        }
 
         private static Foto ParaFoto(FotoDoDiaDoc f) => new(
             f.Id, (f.Marcadores ?? new()).Select(m => new Marcador(m.X, m.Y, m.Texto)).ToList());
